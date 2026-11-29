@@ -15,11 +15,11 @@ No JavaScript runs in the visitor's browser: GitHub shows README images through 
 | Languages | `scenes/overview.mjs` | Public code by language along a Hilbert curve, the stack, the year's totals |
 | Footer | `scenes/footer.mjs` | When the pipeline last ran |
 
-**The sky is the real one.** `lib/sky.mjs` works out where the sun and moon are over Brisbane at the moment of the build. The arc is the sun's actual path across that day's sky (looking north, which is why it travels right to left), and the moon shows its true phase. After sunset the stars come out and the city turns its lights on.
+**The sky is the real one.** `lib/sky.mjs` works out where the sun and moon are over Brisbane at the moment of the build. The arc is the sun's actual path across that day's sky (looking north, which is why it travels right to left), and the moon shows its true phase. After sunset the stars come out and the city turns its lights on. The footer shows the build time, and the profile README links to the current time in Brisbane.
 
-**The project cards follow the pins.** There is one card for each repository pinned on the profile, plus any named in `extras` in `profile.mjs`. A repository with a hand-made demo in `scenes/cards.mjs` uses it; any other gets a card drawn from its own data (latest release, twelve weeks of commits, languages). The build rewrites the block between the `cards:start` and `cards:end` markers in the root README to match, and the workflow commits that change.
+**The project cards follow the pins.** There is one card for each repository pinned on the profile, plus any named in `extras` in `profile.mjs`. Repositories in `hiddenRepos` are excluded from cards, activity lists and skyline labels. A repository with a hand-made demo in `scenes/cards.mjs` uses it; any other gets a card drawn from its own data (latest release, twelve weeks of commits, languages). The build rewrites the block between the `cards:start` and `cards:end` markers in the root README to match, and the workflow commits that change.
 
-**The lettering and the 3D are done by hand.** The name is traced from the font's own TrueType control points (`lib/kit.mjs`), the city and the exploded slide are axonometric projections worked out in the scene files, and the spinning model on the Drakan2PC card is rendered frame by frame at build time (`lib/wire.mjs`).
+**The lettering and the 3D are done by hand.** The name is traced from the font's own TrueType control points (`lib/kit.mjs`), the city and the exploded slide are axonometric projections worked out in their scene files.
 
 ## When it runs
 
@@ -30,7 +30,7 @@ No JavaScript runs in the visitor's browser: GitHub shows README images through 
 
 ## Changing things
 
-Everything written by hand is in `profile.mjs`: the headline and intro, the stack, the city the sky belongs to, which project is the flagship, and any extra cards.
+Everything written by hand is in `profile.mjs`: the headline and intro, the stack, the city the sky belongs to, which project is the flagship, any extra cards, and any repositories to hide.
 
 To give a project its own demo, add a function to `scenes/cards.mjs`, put it in `BESPOKE`, and add its sentence to `BLURBS`.
 

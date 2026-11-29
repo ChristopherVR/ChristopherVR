@@ -26,4 +26,8 @@ export const PROFILE = {
 	// Project cards are made for whatever is pinned on the GitHub profile, in
 	// pin order. Add repository names here to show more than the six pins.
 	extras: ['mtx-decompressor'],
+
+	// Keep these repositories out of project cards, release and commit lists,
+	// and skyline labels.
+	hiddenRepos: ['kotor-coop', 'Drakan2PC'],
 };

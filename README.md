@@ -1,5 +1,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-dark.svg"><img alt="Christopher van Rooyen, Azure software engineer in Brisbane. By day I build MCP servers and wire agentic AI into enterprise systems on Azure and Databricks. After hours I experiment with AI for decompilation, build open source products and make mods for games. The drawing shows the sky over Brisbane as it was at the last rebuild, above my past year of contributions drawn as a city with one column per day." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-light.svg" width="100%"></picture>
 
+[Current time in Brisbane](https://www.timeanddate.com/worldclock/australia/brisbane)
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/now-dark.svg"><img alt="This week: commits in the last seven days by repository, each with its last twelve weeks, and the latest releases." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/now-light.svg" width="100%"></picture>
 
 <a href="https://christophervr.github.io/ooxml/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/ooxml-dark.svg"><img alt="ooxml: Word and PowerPoint in the browser. One engine parses, edits, renders and saves .docx and .pptx without the file leaving the page, with components for React, Vue, Angular, Svelte and Solid. The drawing shows a slide lifting apart into its ZIP package, theme, layout and shapes." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/ooxml-light.svg" width="100%"></picture></a>
@@ -13,11 +15,6 @@
 
 <p>
 <a href="https://christophervr.github.io/kotor-mod-manager/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-kotor-mod-manager-dark.svg"><img alt="kotor-mod-manager: Installs the community mod builds for KOTOR 1 and 2 in one click: downloads every mod, runs TSLPatcher and applies them in build order." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-kotor-mod-manager-light.svg" width="49%"></picture></a>
-<a href="https://christophervr.github.io/Drakan2PC/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-drakan2pc-dark.svg"><img alt="Drakan2PC: Drakan: The Ancients’ Gates (PS2, 2002), statically recompiled from MIPS to C++ and built for Windows, Linux and the browser." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-drakan2pc-light.svg" width="49%"></picture></a>
-</p>
-
-<p>
-<a href="https://christophervr.github.io/kotor-coop/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-kotor-coop-dark.svg"><img alt="kotor-coop: Drop-in co-op for Knights of the Old Republic. One player hosts and friends join the same world from their own copies of the game." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-kotor-coop-light.svg" width="49%"></picture></a>
 <a href="https://christophervr.github.io/mtx-decompressor/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-mtx-decompressor-dark.svg"><img alt="mtx-decompressor: Unpacks MicroType Express fonts from the EOT containers buried in old Office documents, back into plain TrueType." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-mtx-decompressor-light.svg" width="49%"></picture></a>
 </p>
 
