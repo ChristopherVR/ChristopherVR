@@ -4,9 +4,12 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { PROFILE } from '../profile.mjs';
 
 const WEEKS = 12;
 const WEEK = 7 * 864e5;
+const hiddenRepos = new Set(PROFILE.hiddenRepos.map((name) => name.toLowerCase()));
+const isVisible = (repo) => !hiddenRepos.has(repo.name.toLowerCase());
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
@@ -100,7 +103,7 @@ export async function loadData(login, token) {
 		if (!token) throw new Error('GITHUB_TOKEN is required');
 		const builtAt = Date.now();
 		const { user } = await graphql(token, QUERY, { login });
-		const active = user.repositories.nodes.filter((r) => !r.isArchived && builtAt - new Date(r.pushedAt) < WEEKS * WEEK).map((r) => r.name);
+		const active = user.repositories.nodes.filter((r) => isVisible(r) && !r.isArchived && builtAt - new Date(r.pushedAt) < WEEKS * WEEK).map((r) => r.name);
 		raw = { user, builtAt, weekly: await fetchWeekly(token, login, active, builtAt) };
 		if (cache) {
 			mkdirSync(dirname(cache), { recursive: true });
@@ -128,7 +131,7 @@ export async function loadData(login, token) {
 	const langs = [...sizes.values()].sort((a, b) => b.size - a.size).map((l) => ({ ...l, share: l.size / sum }));
 
 	const repos = Object.fromEntries(
-		nodes.map((r) => {
+		nodes.filter(isVisible).map((r) => {
 			const rel = r.releases.nodes[0];
 			const bytes = r.languages.edges.reduce((s, e) => s + e.size, 0) || 1;
 			return [
