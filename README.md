@@ -1,6 +1,6 @@
-<a href="#"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-dark.svg"><img alt="Christopher van Rooyen, Azure software engineer in Brisbane. The river skyline tracks a year of contributions, one building per week. Open the current time in Brisbane." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-light.svg" width="100%"></picture></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-still.svg"><img alt="Christopher van Rooyen, Azure AI Engineer. As an eclipse darkens the valley, glowing red cracks spread from Chungus’s paw to his eye and ears." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-light.svg" width="100%"></picture>
 
-I build MCP servers and connect AI agents to enterprise systems on Azure and Databricks. After hours, I work on open source software, experiment with AI for decompilation and make game mods.
+I build MCP servers and connect AI agents to enterprise systems on Azure and Databricks. After hours, I work on open source software and experiment with AI for decompilation.
 
 <h2>Featured projects</h2>
 

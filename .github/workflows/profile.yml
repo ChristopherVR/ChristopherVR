@@ -6,8 +6,7 @@ name: Profile graphics
 # someone else's server goes away.
 #
 # It runs:
-#   - every hour, which is what keeps the sky in the hero close to the real
-#     one over Brisbane and the "this week" numbers current
+#   - every hour to keep repository statistics current
 #   - when the scripts, fonts or README change
 #   - by hand, from the Actions tab
 #   - when another repository asks, so a project can refresh the profile the

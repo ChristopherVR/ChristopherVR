@@ -8,7 +8,7 @@
 //
 // Useful while designing:
 //   PROFILE_DATA=.cache/data.json   reuse one GitHub response
-//   PROFILE_NOW=2026-06-21T07:00Z   build as of another moment (try the sky at dusk)
+//   PROFILE_NOW=2026-06-21T07:00Z   build as of another moment (for the activity charts)
 //   ONLY=hero,now                   build only some drawings
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -32,7 +32,7 @@ const cards = cardList(data);
 
 /** Every drawing, rendered once per theme. */
 const scenes = {
-	hero: (T) => hero(data, T),
+	hero: () => hero(),
 	now: (T) => now(data, T),
 	'now-mobile': (T) => now(data, T, true),
 	ooxml: (T) => ooxml(data, T),
@@ -45,6 +45,7 @@ const scenes = {
 
 await mkdir(outDir, { recursive: true });
 const only = process.env.ONLY?.split(',');
+if (!only || only.includes('hero')) await writeFile(join(outDir, 'hero-still.svg'), hero(true));
 for (const [name, render] of Object.entries(scenes)) {
 	if (only && !only.includes(name)) continue;
 	for (const T of Object.values(THEMES)) {
@@ -80,6 +81,7 @@ const next = `${readme.slice(0, a + START.length)}\n\n${rows.join('\n\n')}\n\n${
 // A renamed or removed scene must not leave a broken profile image.
 if (!only) {
 	const expected = new Set(Object.keys(scenes).flatMap(id => Object.keys(THEMES).map(t => `${id}-${t}.svg`)));
+	expected.add('hero-still.svg');
 	for (const [, url] of next.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
 		if (url.startsWith(RAW + '/') && !expected.has(url.slice(RAW.length + 1))) {
 			throw new Error(`README references a missing drawing: ${url}`);

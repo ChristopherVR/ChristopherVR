@@ -42,7 +42,8 @@ test('full rebuilds track activity and pins, preserve hand-written text and prod
 		const md = read('README.md');
 		for (const [,file] of md.matchAll(/\/output\/([\w.-]+\.svg)/g)) {
 			const svg = read('dist/' + file);
-			assert.match(svg, /prefers-reduced-motion/);
+			if (file === 'hero-still.svg') assert.doesNotMatch(svg, /@keyframes/);
+			else assert.match(svg, /prefers-reduced-motion/);
 			assert.doesNotMatch(svg, /NaN|Infinity|undefined|<script/);
 		}
 		return md;
@@ -75,5 +76,12 @@ test('full rebuilds track activity and pins, preserve hand-written text and prod
 	assert.match(next,/&#34;A&#34; &#38; &#60;B&#62;/);
 	assert.equal(next.replace(/<!-- cards:start[^]*?<!-- cards:end -->/,''),first.replace(/<!-- cards:start[^]*?<!-- cards:end -->/,''));
 	assert.match(read('dist/now-dark.svg'),/17 commits/);
-	assert.notEqual(read('dist/hero-dark.svg'),before);
+	assert.equal(read('dist/hero-dark.svg'), before);
+	assert.match(next, /prefers-reduced-motion: reduce.*hero-still\.svg/);
+	for (const variant of ['light', 'dark', 'still']) {
+		const banner = read('dist/hero-' + variant + '.svg');
+		assert.match(banner, />Azure AI Engineer<\/text>/);
+		assert.match(banner, /Chungus/);
+		if (variant !== 'still') assert.match(banner, /@keyframes awaken/);
+	}
 });

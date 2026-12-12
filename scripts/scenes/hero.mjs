@@ -1,198 +1,149 @@
-// Brisbane River at the time of the build. Each week sets the height of one
-// building, with the oldest week on the left. Draw on a two-pixel grid.
-import { fmt, measure, mix, random, svg, text } from '../lib/kit.mjs';
-import { skyFor } from '../lib/sky.mjs';
+// The eclipse and Chungus share a twenty-second timeline.
+import { readFileSync } from 'node:fs';
+import { esc } from '../lib/kit.mjs';
 import { PROFILE } from '../profile.mjs';
 
-const W = 430, H = 180, river = 137;
-const clamp = (v) => Math.min(1, Math.max(0, v));
-const round = Math.round;
+const font = readFileSync(new URL('../../assets/fonts/valley.woff2', import.meta.url)).toString('base64');
+let seed = 12345;
+const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+const repeat = (count, f) => Array.from({length:count}, (_,i) => f(i)).join('');
+const int = Math.round;
 
-export function clock(date) {
-	return date.toLocaleTimeString('en-AU', { timeZone: PROFILE.timeZone, hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s/g, ' ');
+// Subdivide a ridge into smaller rocky outcrops, then plant the nearer slopes.
+function ridge(points, colour, depth, trees = 0) {
+	const heights = [];
+	function split(x,y,u,v,rough) {
+		if (u - x < 3) {
+			heights.push([x, int(y)]);
+			return;
+		}
+		const mid = int((x+u)/2), h = (y+v)/2 + (rand()-.5)*rough;
+		split(x,y,mid,h,rough*.62);
+		split(mid,h,u,v,rough*.62);
+	}
+	for (let i=1; i<points.length; i++) split(...points[i-1], ...points[i], depth);
+	heights.push(points.at(-1));
+	const forest = trees ? heights.map(([x,y]) => {
+		if (rand() < .42) return '';
+		const h = int(trees*(rand() + .2));
+		return `<use href="#fir" transform="translate(${x} ${y+3}) scale(${h/100})"/>`;
+	}).join('') : '';
+	return `<g fill="${colour}"><path d="M${heights.join(' ')}V360H0Z"/>${forest}</g>`;
 }
 
-// Batch all pixels of one colour into a single path per layer.
-function layer() {
-	const paths = new Map();
-	function box(x, y, w, h, colour) {
-		const key = paths.get(colour) ?? [];
-		key.push(`M${round(x)} ${round(y)}h${round(w)}v${round(h)}h-${round(w)}Z`);
-		paths.set(colour, key);
-	}
-	function line(x, y, u, v, colour, size = 1) {
-		const len = Math.max(Math.abs(u - x), Math.abs(v - y), 1);
-		for (let i = 0; i <= len; i++) box(x + (u - x) * i / len, y + (v - y) * i / len, size, size, colour);
-	}
-	function disk(x, y, r, colour) {
-		for (let i = -r; i <= r; i++) {
-			const dx = round(Math.sqrt(r * r - i * i));
-			box(x - dx, y + i, dx * 2 + 1, 1, colour);
-		}
-	}
-	const draw = () => [...paths].map(([c, d]) => `<path fill="${c}" d="${d.join('')}"/>`).join('');
-	return { box, line, disk, draw };
+function keep(x, y, w, h) {
+	const top = y - h;
+	const roof = top - w * 1.8;
+	return `<g fill="#22142d"><path d="M${x} ${y}v-${h}h-3l${w/2+3} -${w*1.8}l${w/2+3} ${w*1.8}h-3v${h}Z"/>
+	<path stroke="#281531" d="M${x+w/2} ${roof}v-13"/>
+	<path fill="#db554e" d="M${x+w/2} ${roof-13}l15 3 -15 2Z"/>
+	<path stroke="#ffb16e" fill="none" d="M${x} ${y}v-${h}h-3l${w/2+3} -${w*1.8}"/>
+	${repeat(int(h/12), i=>`<path d="M${x+3} ${top+4+i*11}v4m4 -4v4" stroke="#ffbb67" opacity="${rand()>.4?1:.28}"/>`)}</g>`;
 }
 
-function bridge(night) {
-	const steel = '#171c43', edge = night ? '#c199fa' : '#557497';
-	const deck = layer(), lights = layer();
-	const { box, line } = deck;
-	for (const x of [214, 326]) {
-		box(x - 4, 122, 10, 19, steel);
-		box(x - 6, 136, 14, 5, steel);
-		box(x - 4, 123, 2, 13, edge);
-	}
-	for (const [x, y, u, v] of [[128,119,181,112],[181,112,214,88],[214,88,249,111],
-		[249,111,291,111],[291,111,326,88],[326,88,359,112],[359,112,430,119]]) {
-		const count = Math.ceil((u - x) / 7);
-		const top = (i) => round(y + (v - y) * i / count);
-		for (let i = 0; i < count; i++) {
-			const a = round(x + (u - x) * i / count), b = round(x + (u - x) * (i + 1) / count);
-			line(a, top(i), a, 120, steel);
-			line(a, i % 2 ? 120 : top(i), b, i % 2 ? top(i + 1) : 120, steel);
-			lights.box(a, top(i), 1, 1, night ? '#ffedaf' : '#f1faff');
-		}
-		line(x, y, u, v, steel, 2);
-		line(x, y, u, v, edge);
-	}
-	for (const x of [214, 326]) {
-		box(x - 1, 88, 4, 35, steel);
-		box(x, 84, 1, 34, edge);
-		lights.box(x, 83, 1, 2, '#ff765d');
-	}
-	box(127, 119, W, 4, steel);
-	for (let x = 130; x < W; x += 8) lights.box(x, 119, 2, 1, '#ffe59b');
-	return deck.draw() + lights.draw();
-}
+const sky = repeat(120, i => {
+	const x=int(rand()*860),y=int(rand()*166);
+	if(x<423 && y>42) return '';
+	return `<circle cx="${x}" cy="${y}" r="${i%11===0?1.4:.7}" fill="#fff6d6"/>`;
+});
+const embers = repeat(42, i => `<circle class="ember" style="animation-delay:-${i*.8}s" cx="${int(rand()*860)}" cy="${int(285+rand()*120)}" r="${i%3===0?1.8:1}" fill="#ffba64"/>`);
+const clouds = repeat(29, () => `<path d="M${int(408+rand()*455)} ${int(65+rand()*139)}l${int(rand()*130)} -4 30 2Z" fill="#ffd09a"/>`);
+const castle = [[682,221,11,41],[698,215,18,70],[714,208,13,53],[730,209,22,99],[751,217,16,59],[773,202,12,46]].map(p=>keep(...p)).join('');
+const far = ridge([[0,160],[90,230],[233,209],[364,246],[474,154],[531,226],[581,169],[630,230],[835,133],[860,188]],'#a94856',44);
+const mid = ridge([[0,185],[192,208],[350,263],[443,210],[557,269],[647,233],[758,174],[860,201]],'#713151',32,10);
+const coast = ridge([[0,180],[220,248],[290,237],[500,292],[608,261],[710,225],[753,200],[860,171]],'#402044',28,17);
+const land = ridge([[0,221],[169,263],[246,262],[385,327],[488,351],[571,322],[652,268],[696,211],[761,199],[860,239]],'#21142e',18,10);
+const close = ridge([[0,256],[106,268],[212,265],[291,290],[356,292],[433,354],[566,363],[680,319],[760,262],[860,204]],'#100f22',25,32);
 
-function skyline(data, night) {
-	const rand = random(153026);
-	const blocks = data.weeks.map(w => w.reduce((sum, d) => sum + d.count, 0));
-	const peak = Math.max(1, ...blocks);
-	const buildings = layer(), facade = layer(), windows = layer(), glitter = layer();
-	const width = W / blocks.length;
-	blocks.forEach((count, i) => {
-		const x = round(i * width), w = round((i + 1) * width) - x;
-		const h = 6 + round((x < 219 ? 20 : 84) * Math.sqrt(count / peak));
-		const y = river - h;
-		const shade = mix(night ? '#1b1953' : '#1b4776', night ? '#413197' : '#589ed0', rand());
-		buildings.box(x, y, w, h, shade);
-		buildings.box(x + 1, y - 2, w - 3, 2, shade);
-		if (rand() < 0.4) facade.box(x + 2, y - 7, 1, 6, shade);
-		facade.box(x, y, 2, h, mix(shade, '#080e33', 0.5));
-		facade.box(x + w - 1, y, 1, h, mix(shade, '#ffc799', 0.4));
-		for (let j = y + 2; j < river - 2; j += 3) {
-			for (let k = 2; k < w - 1; k += 2) {
-				if (rand() > 0.55) continue;
-				const lit = rand() > 0.65;
-				windows.box(x + k, j, 1, 1, lit ? '#ffdb90' : night ? '#7371e8' : '#99ebff');
-			}
-		}
-		for (let k = 0; k < 11; k++) {
-			const depth = rand() * Math.min(h * 0.62, 40);
-			glitter.box(x + rand() * 6 - 2, river + depth, 1 + rand() * 4, 1, rand() > 0.83 ? '#ffc683' : night ? '#925dff' : '#75e4fc');
-		}
-	});
-	return { towers: buildings.draw() + facade.draw() + windows.draw(), reflections: glitter.draw() };
-}
+// Each branch starts as the glowing line reaches its fork. The unanimated
+// paths are complete so reduced motion shows the last stage of the eclipse.
+const fissures = [
+	[7, 28, 'M344 276L337 278L335 274L329 270L330 265'],
+	[17, 34, 'M335 274L328 276L325 281L317 284'],
+	[28, 48, 'M330 265L326 261L329 257L327 251L329 247'],
+	[29, 44, 'M330 265L322 266L320 270L313 272L310 277'],
+	[41, 56, 'M327 251L333 255L338 252'],
+	[48, 67, 'M329 247L333 237L332 233L335 226L336 216'],
+	[48, 71, 'M329 247L322 237L321 231L316 226L312 216'],
+].map(([from,to,d], i) => {
+	const path = `<path d="${d}" pathLength="1" stroke-dasharray="1 1" style="animation-name:grow${i}"/>`;
+	return {path, css:`@keyframes grow${i}{0%,${from}%{stroke-dashoffset:1}${to}%,100%{stroke-dashoffset:0}}`};
+});
 
-function foliage(night) {
-	const rand = random(403);
-	const colours = night ? ['#100e31','#251258','#552994','#903dc4','#e580e6'] : ['#121939','#34266e','#6742b4','#a86ceb','#ffb8fc'];
-	let out = '';
-	for (const [x, y, size] of [[0,130,26],[29,145,18],[50,163,16],[83,178,16],[426,154,24],[394,171,16],[367,180,9]]) {
-		for (let i = 0; i < 32; i++) {
-			const leaf = layer();
-			const a = x + round((rand() - 0.5) * 2.6 * size), b = y + round((i / 32 - 0.4) * size);
-			const r = round(3 + rand() * size * 0.4);
-			leaf.disk(a, b, r, colours[1]);
-			leaf.box(a - r, b, r * 2 + 1, H - b, colours[0]);
-			for (let j = 0; j < r * 3; j++) {
-				const dx = round((rand() * 2 - 1) * r);
-				const dy = round(Math.sqrt(r ** 2 - dx ** 2) * rand());
-				leaf.box(a + dx, b - dy, 1 + rand() * 2, 2, colours[2 + Math.floor(rand() * 2 + dy / r)]);
-			}
-			out += leaf.draw();
-		}
-	}
-	return out;
-}
+const motion = `
+.ember{animation:rise 8s linear infinite}
+@keyframes rise{0%{opacity:0}25%{opacity:1}100%{transform:translate(34px,-118px);opacity:0}}
+.stars{animation:pulse 4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.25}}
+.clouds{animation:wind 24s linear infinite alternate}@keyframes wind{to{transform:translateX(-54px)}}
+.curse,.veins path,.eclipse,.dusk,.gaze,.spark{animation:20s linear infinite}
+.ear{transform-origin:327px 249px;animation:listen 20s ease-in-out infinite}
+@keyframes listen{0%,8%,13%,100%{transform:none}10%{transform:rotate(-15deg)}}
+.spark{animation-name:ignite}
+@keyframes ignite{0%,100%{opacity:0}8%,84%{opacity:1}}
+.curse{animation-name:spread}
+@keyframes spread{0%,6%,100%{opacity:0}20%,84%{opacity:1}}
+${fissures.map(f=>f.css).join('\n')}
+.gaze{animation-name:awaken}
+@keyframes awaken{0%,51%{opacity:0}58%,78%{opacity:1}68%,86%{opacity:.8}98%,100%{opacity:0}}
+.dusk{animation-name:dim}
+@keyframes dim{0%,12%,100%{opacity:0}65%,82%{opacity:1}}
+.eclipse{animation-name:cross;animation-timing-function:ease-in-out}
+@keyframes cross{0%,12%{transform:translateX(-180px)}65%,82%{transform:none}100%{transform:translateX(180px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}`;
 
-export function hero(data, T) {
-	const sky = skyFor(data.builtAt, PROFILE.lat, PROFILE.lon, PROFILE.utcOffset);
-	const night = sky.sun.alt < -0.833;
-	const day = clamp((sky.sun.alt + 6) / 16);
-	const twilight = clamp(1 - Math.abs(sky.sun.alt) / 12);
-	const tint = (a, b, c) => mix(mix(a, b, day), c, twilight);
-	const zenith = tint('#101247', '#60c0ff', '#492771');
-	const middle = tint('#4535ab', '#b5edff', '#ef7593');
-	const horizon = tint('#ff91b5', '#fff3cb', '#ffcf79');
-	const rand = random(27147);
-	const view = skyline(data, night);
-	const stars = layer(), orb = layer(), clouds = layer(), hills = layer(), water = layer();
-	const body = night ? sky.moon : sky.sun;
-	const cx = round(300 + 57 * Math.sin(body.az * Math.PI / 180));
-	const cy = round(65 - clamp(body.alt / 70) * 42);
-	if (night) {
-		for (let i = 0; i < 120; i++) {
-			const x = round(rand() * W), y = round(rand() * 97);
-			if (x < 218 && y > 15) continue;
-			stars.box(x, y, 1, 1, '#fff6ec');
-			if (i % 9 === 0) {
-				stars.box(x - 1, y, 3, 1, '#fff6ec');
-				stars.box(x, y - 2, 1, 5, '#fff6ec');
-			}
-		}
-		if (body.alt > 0) {
-			for (let y = -12; y <= 12; y++) {
-				const dx = round(Math.sqrt(144 - y * y));
-				const w = round(dx * 2 * sky.phase.lit);
-				if (w) orb.box(cx + (sky.phase.waxing ? -dx : dx - w), cy + y, w, 1, '#fff4c8');
-			}
-		}
-	} else orb.disk(cx, cy, 16, '#fffce0');
-	for (const [x,y,r] of [[5,11,5],[173,13,6],[235,62,9],[405,44,15],[306,80,5],[100,108,8]]) {
-		for (let i = 0; i < 19; i++) {
-			const dx = round((rand() - 0.5) * r * 5);
-			const h = round(rand() * (r - Math.abs(dx) / 3));
-			clouds.box(x + dx, y - h, rand() * r + 4, h + 1, '#fff8f1');
-			clouds.box(x + dx - 6, y + round(rand() * 4), rand() * r + 1, 1, '#fff8f1');
-		}
-	}
-	for (let x = 0; x < W; x++) {
-		const h = round(19 + 6 * Math.sin(x / 23) + 3 * Math.cos(x / 7) + 3 * rand());
-		hills.box(x, river - h, 1, h, night ? '#6750ab' : '#8ebad6');
-	}
-	for (let i = 0; i < 405; i++) water.box(rand() * W, river + rand() * 42, rand() * 10 + 1, 1, night ? '#655ac5' : '#68cdf5');
-
-	const defs = `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="${zenith}"/><stop offset=".63" stop-color="${middle}"/><stop offset="1" stop-color="${horizon}"/></linearGradient>
-	<linearGradient id="water" x2="0" y2="1"><stop stop-color="${night ? '#55399d' : '#369fd4'}"/><stop offset="1" stop-color="${night ? '#111844' : '#145888'}"/></linearGradient>
-	<clipPath id="scene"><rect width="860" height="360" rx="14"/></clipPath>`;
-	const css = `
-	.twinkle{animation:spark 3s ease-in-out infinite alternate}@keyframes spark{to{opacity:.42}}
-	.cloud{animation:wind 32s linear infinite alternate}@keyframes wind{to{transform:translateX(23px)}}
-	.glints{animation:ripple 1.6s steps(4) infinite alternate}@keyframes ripple{to{transform:translateX(4px);opacity:.42}}
-	.ferry{animation:sail 38s linear infinite -18s}@keyframes sail{from{transform:translateX(-58px)}to{transform:translateX(452px)}}
-	@media(prefers-reduced-motion:reduce){.ferry{transform:translateX(165px)}}`;
-	const ferry = `<g class="ferry"><path fill="#c5f5ff" d="M-20 158h66v1h-66zM-8 161h39v1h-39zM4 155h7v-6h23v6h13l-4 4H8z"/>
-	<path fill="#1e2458" d="M12 150h6v3h-6zM19 150h6v3h-6zM26 150h6v3h-6zM16 147h14v2H16zM22 144h1v4h-1zM8 158h36v2H8z"/>
-	<path fill="#ff9a56" d="M6 155h40v2H6zM22 143h2v2h-2z"/></g>`;
-	const title = ['Christopher','van Rooyen'].map((word, i) =>
-		text(40, 91 + i * 65, word, {font:'display',size:94,fill: night ? '#fffbec' : '#101e49',style:night ? 'paint-order:stroke;stroke:#2d1759;stroke-width:5' : ''})).join('');
-	const info = `${PROFILE.city} at last build  /  ${clock(data.builtAt)} ${PROFILE.timeZoneLabel}`;
-	const skyNote = `Sunset ${clock(sky.sunset)}  /  ${sky.phase.name}`;
-	return svg({
-		w:860, h:407, fonts:['display','text','mono'], css, defs,
-		title:`Christopher van Rooyen. ${PROFILE.headline} ${info}. ${skyNote}. ${fmt(data.totals.contributions)} contributions this past year.`,
-		body:`<g clip-path="url(#scene)"><g transform="scale(2)" shape-rendering="crispEdges">
-		<rect width="430" height="137" fill="url(#sky)"/><g class="twinkle">${stars.draw()}</g>${orb.draw()}
-		<g class="cloud" opacity="${night ? '.15' : '.8'}">${clouds.draw()}</g>${hills.draw()}${view.towers}
-		<rect y="137" width="430" height="43" fill="url(#water)"/><g opacity=".42">${water.draw()}</g>
-		<g class="glints">${view.reflections}</g>${bridge(night)}${ferry}${foliage(night)}</g>
-		${title}<rect x="40" y="179" width="${round(measure('text', PROFILE.headline, 18)) + 28}" height="34" rx="4" fill="#141937"/>
-		${text(53,202,PROFILE.headline,{font:'text',size:18,fill:'#fff9eb'})}</g>
-		${text(1,390, info,{size:14,fill:T.soft})}
-		${text(859,390, skyNote,{size:14,fill:T.soft,anchor:'end'})}`,
-	});
-}
+export const hero = (still = false) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="Christopher van Rooyen. ${esc(PROFILE.headline)}. As the sun goes dark over the mountain fortress, red cracks creep from Chungus’s paw to his eye and ears.">
+<style>
+@font-face{font-family:Vale;src:url(data:font/woff2;base64,${font}) format('woff2')}
+${still ? '' : motion}
+</style>
+<defs>
+<radialGradient id="sky" cx=".73" cy=".57" r=".62" gradientTransform="translate(0 -.34) scale(1 1.6)">
+<stop stop-color="#ffdc86"/><stop offset=".23" stop-color="#ed7857"/><stop offset=".46" stop-color="#8b3a58"/><stop offset=".75" stop-color="#341f42"/><stop offset="1" stop-color="#131329"/></radialGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff9d9"/><stop offset="1" stop-color="#f9b562"/></linearGradient>
+<radialGradient id="night" cx=".72" cy=".43" r=".52"><stop stop-color="#f13a36"/><stop offset=".33" stop-color="#5c193e"/><stop offset=".65" stop-color="#211333"/><stop offset="1" stop-color="#100e23"/></radialGradient>
+<radialGradient id="fire"><stop stop-color="#ff5521"/><stop offset=".35" stop-color="#fb162d" stop-opacity=".66"/><stop offset="1" stop-color="#ef0037" stop-opacity="0"/></radialGradient>
+<clipPath id="sun"><circle cx="617" cy="155" r="88"/></clipPath>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.5"/></filter>
+<g id="cracks" class="veins" fill="none" stroke-linejoin="round">${fissures.map(f=>f.path).join('')}</g>
+<path id="fir" d="M0 -100L-9 -61L-5 -65L-15 -38L-9 -41L-21 -11L-16 -15L-23 0H23L13 -23L19 -18L8 -48L14 -43L4 -68L8 -65Z"/>
+<clipPath id="view"><rect width="860" height="360" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#view)">
+<rect width="860" height="360" fill="url(#sky)"/>
+<rect class="dusk" width="860" height="360" fill="url(#night)"/>
+<g class="stars">${sky}</g>
+<circle cx="617" cy="155" r="88" fill="#fff2b4"/><circle cx="617" cy="155" r="96" fill="none" stroke="#ffc389" opacity=".7"/>
+<circle class="dusk" cx="617" cy="155" r="89" fill="none" stroke="#ff592b" stroke-width="6" filter="url(#glow)"/>
+<g clip-path="url(#sun)"><circle class="eclipse" cx="617" cy="155" r="86" fill="#1b1026"/></g>
+<circle cx="617" cy="155" r="105" fill="none" stroke="#ffd38a" stroke-dasharray="1 6"/>
+<g class="clouds" opacity=".55">${clouds}</g>
+${far}${mid}${coast}${castle}
+<path fill="#22142d" d="M680 223v-20h30v-26h39v12h36v35z"/>
+<path fill="#ffba75" d="M719 220v-16q6 -14 12 0v16Z"/>
+${land}
+<path d="M726 218Q680 246 673 266T592 317L620 306Q705 249 688 250Z" fill="#c85a55" opacity=".42"/>
+<g fill="#130e20"><path d="M499 137q10 -3 16 2q4 -8 15 -9q-11 4 -14 14q-6 -6 -17 -7M538 118q6 -2 11 1q3 -6 11 -6q-7 3 -10 10q-5 -4 -12 -5M565 144q6 -2 11 1q3 -6 11 -6q-7 3 -10 10q-5 -4 -12 -5"/></g>
+${close}
+<g fill="#100f22"><path d="M213 360V293L292 282L357 295L446 287L512 289L543 298L517 308L505 326L486 333L478 360Z"/>
+<g transform="translate(462 292) scale(1.55) translate(-327 -290)">
+<path class="ear" stroke="#fcb56f" stroke-width=".65" d="M325 251Q301 212 310 211Q318 206 330 251Z"/>
+<path stroke="#fcb56f" stroke-width=".65" d="M329 253Q327 208 337 211Q344 213 333 254Z"/>
+<path stroke="#fcb56f" stroke-width="1.4" d="M304 290Q302 265 321 256Q315 240 332 242Q341 242 344 253L350 257Q348 264 339 264Q345 273 341 285L351 290"/>
+<circle cx="304" cy="277" r="7"/><circle cx="338" cy="252" r="1.4" fill="#ffe49a"/>
+<path d="M338 278Q348 268 348 275Q348 280 341 282" stroke="#fcb56f" stroke-width="1"/>
+<g class="spark"><circle cx="344" cy="276" r="12" fill="url(#fire)"/><path d="M344 273l2 3-2 3-2-3Z" fill="#ffe999"/></g>
+<g class="curse">
+<use href="#cracks" stroke="#ff0037" stroke-width="2.4" filter="url(#glow)"/>
+<use href="#cracks" stroke="#ff714d" stroke-width=".8"/>
+</g>
+<g class="gaze">
+<circle cx="338" cy="252" r="11" fill="url(#fire)"/>
+<path d="M333 249L342 253Q335 256 333 249Z" fill="#fff5bc" stroke="#ff3012" stroke-width="1"/>
+</g></g>
+<use href="#fir" transform="translate(812 320) scale(1.5)"/><use href="#fir" transform="translate(855 300) scale(2.2)"/>
+<use href="#fir" transform="translate(12 285) scale(1.3)"/></g>
+${embers}
+<text x="43" y="132" fill="url(#gold)" font-family="Vale,Georgia,serif" font-size="83">Christopher</text>
+<path stroke="#d6996d" d="M47 160H192M221 160H366"/><path fill="#ffd67e" d="M206 152l5 8 -5 8 -5 -8Z"/>
+<text x="46" y="199" fill="#fff3db" font-family="Georgia,serif" font-size="26" letter-spacing="1.5" stroke="#21142e" stroke-width="2" paint-order="stroke">${esc(PROFILE.headline)}</text>
+</g></svg>\n`;
