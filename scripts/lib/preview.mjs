@@ -6,6 +6,7 @@ const esc = (s) => s.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`);
 const inline = (s) =>
 	s
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+		.replace(/\*([^*]+)\*/g, '<em>$1</em>')
 		.replace(/`([^`]+)`/g, (_, c) => `<code>${esc(c)}</code>`)
 		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
@@ -47,7 +48,7 @@ export function previewHtml(readme) {
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 main{box-sizing:border-box;max-width:894px;margin:0 auto;padding:24px}
 img{max-width:100%;height:auto;vertical-align:middle}
-p{margin:0 0 16px}
+p{margin:0 0 16px}main>a,main>picture{display:block;margin-bottom:16px}h2{font-size:24px;line-height:1.25;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 a{color:var(--link)}
 details{margin:0 0 16px}
 li{margin:4px 0 4px 24px}
@@ -64,8 +65,8 @@ const theme = new URLSearchParams(location.search).get('theme');
 if (theme) {
 	document.documentElement.dataset.theme = theme;
 	for (const s of document.querySelectorAll('source')) {
-		const dark = s.media.includes('dark');
-		if (dark === (theme === 'dark')) s.media = 'all';
+		if (!s.media.includes('prefers-color-scheme')) continue;
+		if (theme === 'dark') s.media = s.media.split(' and ').length > 1 ? s.media.split(' and ')[0] : 'all';
 		else s.remove();
 	}
 }

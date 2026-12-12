@@ -11,8 +11,8 @@ const fontDir = new URL('../../assets/fonts/', import.meta.url);
 export const atlas = JSON.parse(readFileSync(new URL('atlas.json', fontDir), 'utf8'));
 
 const FONTS = {
-	display: { file: 'display.woff2', family: 'CvrDisplay', fallback: `Georgia,'Times New Roman',serif` },
-	text: { file: 'text.woff2', family: 'CvrText', fallback: `Georgia,'Times New Roman',serif` },
+	display: { file: 'display.woff2', family: 'CvrDisplay', fallback: `Arial,sans-serif` },
+	text: { file: 'text.woff2', family: 'CvrText', fallback: `Arial,sans-serif` },
 	mono: { file: 'mono.woff2', family: 'CvrMono', fallback: `ui-monospace,SFMono-Regular,Menlo,Consolas,monospace` },
 };
 const b64 = Object.fromEntries(
@@ -24,24 +24,24 @@ export const THEMES = {
 	dark: {
 		name: 'dark',
 		page: '#0d1117',
-		ink: '#e6edf3',
-		soft: '#aab4bf',
-		muted: '#7d8590',
+		ink: '#eef3ff',
+		soft: '#c0cce0',
+		muted: '#98abc8',
 		faint: '#3d444d',
 		rule: '#262c36',
-		wash: '#151b23',
-		hues: ['#f2b84b', '#ff7d6e', '#3fd4be', '#b596ff', '#5aaeff', '#a6d85c', '#f78fc8'],
-		fills: ['#f2b84b', '#ff7d6e', '#3fd4be', '#b596ff', '#5aaeff', '#a6d85c', '#f78fc8'],
+		wash: '#151e36',
+		hues: ['#ffb865', '#ff8d85', '#49dcc7', '#b596ff', '#5aaeff', '#a6d85c', '#f78fc8'],
+		fills: ['#ffb865', '#ff8d85', '#49dcc7', '#b596ff', '#5aaeff', '#a6d85c', '#f78fc8'],
 	},
 	light: {
 		name: 'light',
 		page: '#ffffff',
-		ink: '#1b1f24',
-		soft: '#454c54',
-		muted: '#636c76',
+		ink: '#14213f',
+		soft: '#3c4d68',
+		muted: '#55647c',
 		faint: '#b4bcc5',
 		rule: '#dfe4ea',
-		wash: '#f4f6f8',
+		wash: '#f0f5ff',
 		// `hues` are dark enough to set text in; `fills` are the same colours at
 		// the strength a filled shape wants on a white page.
 		hues: ['#a15c00', '#cf3a2b', '#0b7f70', '#7a4be0', '#0b63c7', '#4a7a0a', '#bd3587'],

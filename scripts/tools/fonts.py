@@ -4,19 +4,11 @@ The build itself (scripts/build.mjs) has no dependencies: it only reads what
 this tool writes into assets/fonts. Run this again only to change a typeface.
 
     pip install fonttools brotli uharfbuzz
-    python scripts/tools/fonts.py <dir with Fraunces.ttf and PlexMono.ttf> assets/fonts
+    python scripts/tools/fonts.py <dir with Jersey.woff2 and DMSans.woff2> assets/fonts
 
-Inputs are the upstream files from github.com/google/fonts (both SIL OFL 1.1):
-    ofl/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf  -> Fraunces.ttf
-    ofl/ibmplexmono/IBMPlexMono-Regular.ttf         -> PlexMono.ttf
-
-Outputs (renamed, because a modified font may not carry a reserved name):
-    display.woff2   Fraunces at its big optical size, for names and headlines
-    text.woff2      Fraunces at its small optical size, for running text
-    mono.woff2      IBM Plex Mono, for bytes, offsets and code
-    atlas.json      metrics, advances and kerning for measuring text at
-                            build time, plus the display face's TrueType points
-                            (on- and off-curve) for the glyph-outline drawings
+Use the Latin files from @fontsource/jersey-10 (400 normal) and
+@fontsource-variable/dm-sans (wght normal) as Jersey.woff2 and DMSans.woff2.
+The existing mono subset and metrics stay unchanged.
 """
 
 import json
@@ -116,25 +108,15 @@ def metrics(font: TTFont, ttf: bytes, outlines: bool) -> dict:
     return info
 
 
-atlas = {}
-
-fraunces = TTFont(src / "Fraunces.ttf")
-for key, axes, outlines in [
-    ("display", {"opsz": 144, "wght": 560, "SOFT": 0, "WONK": 1}, True),
-    ("text", {"opsz": 22, "wght": 430, "SOFT": 0, "WONK": 0}, False),
-]:
-    inst = instancer.instantiateVariableFont(TTFont(src / "Fraunces.ttf"), axes)
+atlas = json.loads((out / "atlas.json").read_text(encoding="utf-8"))
+for key, filename in [("display", "Jersey.woff2"), ("text", "DMSans.woff2")]:
+    inst = TTFont(src / filename)
+    if key == "text":
+        inst = instancer.instantiateVariableFont(inst, {"wght": 480})
     inst = rename(make_subset(inst), f"CVR {key.title()}")
     ttf = to_bytes(inst)
     (out / f"{key}.woff2").write_bytes(to_bytes(TTFont(BytesIO(ttf)), "woff2"))
-    atlas[key] = metrics(TTFont(BytesIO(ttf)), ttf, outlines)
-
-mono = rename(make_subset(TTFont(src / "PlexMono.ttf")), "CVR Mono")
-ttf = to_bytes(mono)
-(out / "mono.woff2").write_bytes(to_bytes(TTFont(BytesIO(ttf)), "woff2"))
-m = metrics(TTFont(BytesIO(ttf)), ttf, False)
-m["kern"] = {}
-atlas["mono"] = m
+    atlas[key] = metrics(TTFont(BytesIO(ttf)), ttf, key == "display")
 
 (out / "atlas.json").write_text(json.dumps(atlas, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 for f in sorted(out.iterdir()):

@@ -9,12 +9,12 @@ const stamp = (date, opts) => new Intl.DateTimeFormat('en-AU', { timeZone: PROFI
 
 export function footer(data, T) {
 	const when = `${stamp(data.builtAt, { day: 'numeric', month: 'short' })}, ${stamp(data.builtAt, { hour: 'numeric', minute: '2-digit', hour12: true })} ${PROFILE.timeZoneLabel}`;
-	const line = `Last rebuilt ${when}. Scheduled hourly on GitHub Actions (timing varies under load), and on every release.`;
+	const line = `Updated ${when}   /   Scheduled hourly on GitHub Actions`;
 	return svg({
 		w: W,
 		h: 28,
 		title: line,
 		fonts: ['mono'],
-		body: text(0, 18, line, { size: 11, fill: T.muted }),
+		body: text(0, 18, line, { size: 14, fill: T.muted }),
 	});
 }

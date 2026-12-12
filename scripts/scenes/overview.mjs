@@ -1,144 +1,95 @@
-// Languages and tools. The square is all of the public code, sorted by
-// language and laid along a Hilbert curve: a single line that fills a square
-// without ever crossing itself, so each language is one continuous ribbon
-// and its area is its share.
-
-import { cycle, fmt, measure, n, svg, text, timeline, wrap } from '../lib/kit.mjs';
+import { measure, n, svg, text } from '../lib/kit.mjs';
 import { PROFILE } from '../profile.mjs';
+import { motion, workspace } from './workspace.mjs';
 
-const W = 860;
-const P = 34;
-const ORDER = 5; // 32 x 32 cells
-const CELL = 8;
+const colours = ['#5c9aff','#ffcf56','#c29aff','#ff885f','#50e4cc','#f38cbf','#a8df7a','#8b99b9'];
+const percent = share => share < .0005 ? '<0.1%' : (share*100).toFixed(1) + '%';
 
-/** Distance along a Hilbert curve of side `size` to (x, y). */
-function d2xy(size, d) {
-	let x = 0;
-	let y = 0;
-	let t = d;
-	for (let s = 1; s < size; s *= 2) {
-		const rx = 1 & (t / 2);
-		const ry = 1 & (t ^ rx);
-		if (ry === 0) {
-			if (rx === 1) {
-				x = s - 1 - x;
-				y = s - 1 - y;
-			}
-			[x, y] = [y, x];
-		}
-		x += s * rx;
-		y += s * ry;
-		t = Math.floor(t / 4);
-	}
-	return [x, y];
+// Show seven languages and combine the remaining bytes into one final segment.
+function distribution(langs) {
+	const shown = langs.slice(0, 7);
+	const rest = 1 - shown.reduce((sum,l) => sum + l.share, 0);
+	if (shown.length && rest > 1e-8) shown.push({ name:'Other', share:rest });
+	return shown;
 }
 
-export function overview(data, T) {
-	const size = 2 ** ORDER;
-	const cells = size * size;
-	const side = size * CELL;
-	const top = 6;
-	const pt = (d) => {
-		const [x, y] = d2xy(size, d);
-		return [x * CELL + CELL / 2, top + y * CELL + CELL / 2];
-	};
+function chart(shown, width) {
+	let x = 0;
+	const gap = 24;
+	const column = (width-gap)/2;
+	let body = text(0,32,'Public code by language',{font:'display',size:36,fill:'#fff9ed'});
+	body += text(0,57,'Share of total bytes across public repositories',{font:'text',size:15,fill:'#c6d4f3'});
+	if (!shown.length) return body + text(0,112,'No language data yet',{font:'text',size:17,fill:'#fff9ed'});
+	shown.forEach(({name,share},i) => {
+		const length = share*width;
+		const colour = colours[i];
+		body += `<rect x="${n(x,3)}" y="76" width="${n(length,3)}" height="14" fill="${colour}"/>`;
+		x += length;
+		const half = Math.ceil(shown.length/2);
+		const left = i < half ? 0 : column + gap;
+		const y = 122 + i % half * 31;
+		const pct = percent(share);
+		const room = column - measure('mono',pct,14) - 26;
+		const size = Math.min(16,room/measure('text',name,1));
+		const label = size < 12 ? name.slice(0,Math.floor(room/8))+'…' : name;
+		body += `<rect x="${left}" y="${y-11}" width="11" height="11" rx="2" fill="${colour}"/>`;
+		body += text(left+18,y,label,{font:'text',size:Math.max(12,size),fill:'#fff'});
+		body += text(left+column,y,pct,{size:14,fill:'#d5e1ff',anchor:'end'});
+	});
+	return body;
+}
 
-	// Top six languages by bytes, everything else folded into "Other".
-	const shown = data.langs.slice(0, 6).map((l, i) => ({ name: l.name, share: l.share, color: T.fills[i] }));
-	const rest = 1 - shown.reduce((s, l) => s + l.share, 0);
-	if (rest > 0.0005) shown.push({ name: 'Other', share: rest, color: T.muted });
+// A code prompt, a browser window and a cloud at the head of each row.
+const symbols = [
+	'M3 5l7 7-7 7M12 19h10',
+	'M2 4h20v16H2zM2 9h20M6 6.5h1m2 0h1',
+	'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13-1 5.5 5.5 0 0 1 0 11Z',
+];
 
-	const DRAW = 7; // seconds to lay the whole curve
-	let ribbons = '';
-	let legend = '';
-	let from = 0;
-	let acc = 0;
-	const legendX = side + 30;
-	shown.forEach((l, i) => {
-		acc += l.share;
-		const to = i === shown.length - 1 ? cells : Math.max(from + 1, Math.round(acc * cells));
-		let d = '';
-		for (let c = from; c < to; c++) {
-			const [x, y] = pt(c);
-			d += `${c === from ? 'M' : 'L'}${x} ${y}`;
+function tools(T, mobile, width, top) {
+	let y = top;
+	let body = '';
+	PROFILE.stack.forEach(({group,items},i) => {
+		const colour = T.hues[[4,3,2][i]];
+		body += `<path transform="translate(2 ${y+16})" d="${symbols[i]}" stroke="${colour}" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+		body += text(38,y+36,group,{size:27,font:'display',fill:T.ink});
+		const x = mobile ? 38 : 238;
+		const size = mobile ? 16 : 17;
+		let base = y + (mobile ? 62 : 34);
+		// Wrap at tool boundaries so multi-word names stay together.
+		const lines = [];
+		for (const item of items) {
+			const combined = [lines.at(-1), item].filter(Boolean).join(', ');
+			if (!lines.length || measure('text',combined,size) > width-x-6) lines.push(item);
+			else lines[lines.length-1] = combined;
 		}
-		if (to - from === 1) d += 'h.01';
-		const start = 0.6 + (from / cells) * DRAW;
-		const dur = Math.max(0.12, ((to - from) / cells) * DRAW);
-		// One keyframe set per ribbon, because each takes a different time to draw.
-		ribbons += `<path class="rb" pathLength="1" d="${d}" stroke="${l.color}" style="animation-name:rb${i};animation-delay:${n(start, 2)}s"/>`;
-		const y = top + 12 + i * 25;
-		const pct = l.share * 100;
-		legend += `<g class="lg" style="animation-delay:${n(start, 2)}s"><rect x="${legendX}" y="${y - 9.5}" width="10" height="10" rx="2" fill="${l.color}"/>${text(legendX + 18, y, l.name, { size: 12.5, fill: T.ink })}${text(legendX + 150, y, `${pct < 10 ? pct.toFixed(1) : pct.toFixed(0)}%`, { size: 12.5, fill: T.muted, anchor: 'end' })}</g>`;
-		l.kf = timeline(`rb${i}`, P, [
-			[0, 'stroke-dashoffset:1.002'],
-			[dur, 'stroke-dashoffset:0'],
-			[P - 2, 'stroke-dashoffset:0;opacity:1'],
-			[P - 1.5, 'stroke-dashoffset:0;opacity:0'],
-			[P, 'stroke-dashoffset:0;opacity:0'],
-		]);
-		from = to;
+		for (const [index,line] of lines.entries()) {
+			body += text(x,base,index === lines.length-1 ? line : line+',',{size,font:'text',fill:T.soft});
+			base += 23;
+		}
+		y = base + (mobile ? 2 : 0);
+		if (i+1 < PROFILE.stack.length) body += `<path stroke="${T.rule}" d="M0 ${y}h${width}"/>`;
 	});
+	return { body, height:y };
+}
 
-	// The bare curve underneath, so the square reads as a path before it fills.
-	let trace = '';
-	for (let c = 0; c < cells; c++) {
-		const [x, y] = pt(c);
-		trace += `${c ? 'L' : 'M'}${x} ${y}`;
-	}
-
-	const caption = wrap('mono', 'All of my public code, sorted by language and folded along a Hilbert curve, so each language is one unbroken ribbon.', 11, side + 180);
-	let cap = '';
-	caption.forEach((l, i) => {
-		cap += text(0, top + side + 22 + i * 16, l, { size: 11, fill: T.muted });
-	});
-
-	/* ---- Right column: the stack as a sentence, then the counts ------- */
-	const colX = side + 30 + 150 + 50;
-	const colW = W - colX;
-	const stack = `${PROFILE.stack.slice(0, -1).join(', ')} and ${PROFILE.stack.at(-1)}.`;
-	let right = '';
-	let y = top + 24;
-	for (const l of wrap('display', stack, 24, colW)) {
-		right += text(colX, y, l, { font: 'display', size: 24, fill: T.ink });
-		y += 31;
-	}
-	y += 14;
-	const t = data.totals;
-	const counts = [
-		['commits this year', t.commits],
-		['pull requests', t.pullRequests],
-		['issues', t.issues],
-		['public repositories', t.repos],
-		['stars', t.stars],
-		['forks', t.forks],
-	];
-	const half = colW / 2;
-	counts.forEach(([label, value], i) => {
-		const cx = colX + (i % 2) * half;
-		const cy = y + Math.floor(i / 2) * 56;
-		right += `<g class="lg" style="animation-delay:${n(1.2 + i * 0.25, 2)}s">${text(cx, cy + 20, fmt(value), { font: 'display', size: 27, fill: T.ink })}${text(cx, cy + 37, label, { size: 11, fill: T.muted })}</g>`;
-	});
-	const H = Math.ceil(Math.max(top + side + 22 + caption.length * 16, y + 3 * 56 - 10) + 4);
-
-	const css = [
-		`.tc{fill:none;stroke:${T.rule};stroke-width:1}`,
-		`.rb{fill:none;stroke-width:${CELL - 2};stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:1 2;animation:${P}s linear infinite both}`,
-		...shown.map((l) => l.kf),
-		`.lg{animation:lg ${P}s linear infinite both}`,
-		cycle('lg', P, { from: 'opacity:0', to: 'opacity:1', enter: 0.4, gap: 2 }),
-	].join('');
-
+export function overview(data, T, mobile = false) {
+	const w = mobile ? 384 : 860;
+	const h = mobile ? 480 : 240;
+	const shown = distribution(data.langs);
+	const list = tools(T,mobile,w,h+6);
+	const title = [
+		'Public code by bytes',
+		...shown.map(l => l.name+' '+percent(l.share)),
+		...PROFILE.stack.map(g => g.items.join(', ')),
+	].join(' · ');
 	return svg({
-		w: W,
-		h: H,
-		title: `Languages across public repositories: ${shown.map((l) => `${l.name} ${(l.share * 100).toFixed(0)}%`).join(', ')}. Tools: ${stack}`,
-		fonts: ['display', 'mono'],
-		css,
-		body: `<path class="tc" d="${trace}"/>
-${ribbons}
-${legend}
-${cap}
-${right}`,
+		w,h:list.height,title,fonts:['display','text','mono'],css:motion,
+		defs:`<clipPath id="panel"><rect width="${w}" height="${h}" rx="14"/></clipPath>`,
+		body:`<g clip-path="url(#panel)">
+		<rect width="${w}" height="${h}" fill="#121a3a"/>
+		<g transform="translate(${mobile ? '0 -8' : '500 0'}) scale(${mobile ? 384/180 : 2})">${workspace()}</g>
+		<g transform="translate(${mobile ? '18 248' : '26 6'})">${chart(shown,mobile ? 348 : 446)}</g>
+		</g>${list.body}`,
 	});
 }

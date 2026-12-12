@@ -25,7 +25,6 @@ const QUERY = `query($login: String!) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
-      restrictedContributionsCount
       contributionCalendar {
         totalContributions
         weeks { contributionDays { date contributionCount weekday } }
@@ -44,7 +43,8 @@ const QUERY = `query($login: String!) {
         isArchived
         homepageUrl
         primaryLanguage { name color }
-        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+        languages(first: 100, orderBy: { field: SIZE, direction: DESC }) {
+          totalSize
           edges { size node { name color } }
         }
         releases(first: 1, orderBy: { field: CREATED_AT, direction: DESC }) {
@@ -127,13 +127,14 @@ export async function loadData(login, token) {
 			cur.size += e.size;
 			sizes.set(e.node.name, cur);
 		}
-	const sum = [...sizes.values()].reduce((s, v) => s + v.size, 0) || 1;
+	const bytesIn = r => r.languages.totalSize ?? r.languages.edges.reduce((s,e) => s + e.size, 0);
+	const sum = nodes.reduce((s, r) => s + bytesIn(r), 0) || 1;
 	const langs = [...sizes.values()].sort((a, b) => b.size - a.size).map((l) => ({ ...l, share: l.size / sum }));
 
 	const repos = Object.fromEntries(
 		nodes.filter(isVisible).map((r) => {
 			const rel = r.releases.nodes[0];
-			const bytes = r.languages.edges.reduce((s, e) => s + e.size, 0) || 1;
+			const bytes = bytesIn(r) || 1;
 			return [
 				r.name,
 				{
@@ -172,7 +173,7 @@ export async function loadData(login, token) {
 		repos,
 		totals: {
 			contributions: cc.contributionCalendar.totalContributions,
-			commits: cc.totalCommitContributions + cc.restrictedContributionsCount,
+			commits: cc.totalCommitContributions,
 			pullRequests: cc.totalPullRequestContributions,
 			issues: cc.totalIssueContributions,
 			stars: nodes.reduce((s, r) => s + r.stargazerCount, 0),

@@ -1,55 +1,36 @@
-# How the profile page works
+# Building the profile
 
-The profile README is a stack of animated SVGs. Nothing on it is a screenshot, a GIF or a video, and nothing comes from an image service. `build.mjs` draws every picture from live GitHub data, and the [workflow](../.github/workflows/profile.yml) publishes them to the `output` branch, which the README points at.
+The root README links to animated SVGs on the `output` branch. Node 24 creates them with embedded fonts and CSS animations. Visitors need no scripts or external image services. The drawings respect reduced motion. The activity and language sections use narrower layouts on small screens.
 
-No JavaScript runs in the visitor's browser: GitHub shows README images through `<img>`, so everything that moves is CSS keyframes or SMIL written into the file at build time. The build has no dependencies and installs nothing.
+## Local preview
 
-## What is on the page
+From the repository root in PowerShell, run the offline regression test and build with your GitHub CLI account.
 
-| Drawing | File | What it shows |
-| --- | --- | --- |
-| Hero | `scenes/hero.mjs` | The name, the sky over Brisbane, and the past year of contributions as a city |
-| This week | `scenes/now.mjs` | Commits in the last seven days by repository, and the latest releases |
-| Flagship | `scenes/ooxml.mjs` | A slide lifting apart into package, theme, layout and shapes |
-| Project cards | `scenes/cards.mjs` | One card per pinned repository, each with a small looping demo |
-| Languages | `scenes/overview.mjs` | Public code by language along a Hilbert curve, the stack, the year's totals |
-| Footer | `scenes/footer.mjs` | When the pipeline last ran |
-
-**The sky is the real one.** `lib/sky.mjs` works out where the sun and moon are over Brisbane at the moment of the build. The arc is the sun's actual path across that day's sky (looking north, which is why it travels right to left), and the moon shows its true phase. After sunset the stars come out and the city turns its lights on. The footer shows the build time, and the profile README links to the current time in Brisbane.
-
-**The project cards follow the pins.** There is one card for each repository pinned on the profile, plus any named in `extras` in `profile.mjs`. Repositories in `hiddenRepos` are excluded from cards, activity lists and skyline labels. A repository with a hand-made demo in `scenes/cards.mjs` uses it; any other gets a card drawn from its own data (latest release, twelve weeks of commits, languages). The build rewrites the block between the `cards:start` and `cards:end` markers in the root README to match, and the workflow commits that change.
-
-**The lettering and the 3D are done by hand.** The name is traced from the font's own TrueType control points (`lib/kit.mjs`), the city and the exploded slide are axonometric projections worked out in their scene files.
-
-## When it runs
-
-- Every hour, which keeps the sky close to the real one and the weekly numbers current.
-- On a push that touches `scripts/`, `assets/`, the root README or the workflow.
-- By hand, from the Actions tab.
-- When another repository sends a `profile-refresh` event, so a project can refresh the profile the moment it ships. The snippet for a project's release workflow is in the header of the workflow file.
-
-## Changing things
-
-Everything written by hand is in `profile.mjs`: the headline and intro, the stack, the city the sky belongs to, which project is the flagship, any extra cards, and any repositories to hide.
-
-To give a project its own demo, add a function to `scenes/cards.mjs`, put it in `BESPOKE`, and add its sentence to `BLURBS`.
-
-## Running it locally
-
-```sh
-GITHUB_TOKEN=$(gh auth token) node scripts/build.mjs ChristopherVR dist
+```powershell
+node --test scripts/profile.test.mjs
+$env:GITHUB_TOKEN = gh auth token --user ChristopherVR
+try { node scripts/build.mjs ChristopherVR dist }
+finally { Remove-Item Env:GITHUB_TOKEN }
+Invoke-Item dist/preview.html
 ```
 
-Then open `dist/preview.html`, a local stand-in for the profile page. Add `?theme=light` or `?theme=dark` to force a theme.
+The test uses a temporary copy of the source. It exercises a quiet week, a change of pins, a new activity count, both colour schemes and repeat builds. A full build updates the project links between the two comment markers in the root README. It also writes a local preview next to the drawings. Use `?theme=light` or `?theme=dark` to override the browser theme.
 
 | Variable | Effect |
 | --- | --- |
-| `PROFILE_DATA=.cache/data.json` | Reuse one GitHub response, so a design pass needs neither the network nor a token |
-| `PROFILE_NOW=2026-06-21T07:00:00Z` | Build as of another moment, to see the sky at a different hour or season |
-| `ONLY=hero,now` | Build only some drawings |
+| `PROFILE_DATA=.cache/data.json` | Save one GitHub response and reuse it for offline builds. Leave unset to fetch fresh data. |
+| `PROFILE_NOW=2026-06-21T07:00:00Z` | Preview the sky at a different time. |
+| `ONLY=hero,now,now-mobile` | Render only those images. Partial builds leave the README alone. |
 
-`node scripts/tools/shoot.mjs dist/hero-dark.svg 1.5,15` freezes a drawing at those seconds and screenshots it with Chrome, which is the quickest way to check an animation.
+## Automation
 
-## Fonts
+The [profile workflow](../.github/workflows/profile.yml) runs the regression test, builds with fresh GitHub data and publishes the drawings to `output`. If the project list changes it also commits the updated README. The schedule requests a run at 37 minutes past each hour. Actual start times vary. Changes to the scripts, assets, README or workflow on main also trigger builds. Manual runs and the `profile-refresh` repository event are supported. A project can send that event from its release workflow as shown in the workflow comments.
 
-Fraunces and IBM Plex Mono, both under the SIL Open Font License (texts in `assets/fonts`). `tools/fonts.py` subsets them, renames the subsets, and writes the metrics the build uses to measure text. It only needs running again to change a typeface.
+## Editing the page
+
+- Write the introduction and additional project links in the root README. Leave the generated grid between the markers.
+- Set the headline, stack, city, extra projects and hidden repositories in `profile.mjs`. The first feature is OOXML Office. Its five viewers and combined project statistics are drawn by `scenes/ooxml.mjs`.
+- The Brisbane skyline in `scenes/hero.mjs` has one building per week, oldest on the left. Its height depends on contributions. The sky palette follows solar altitude at build time. The moon appears above the horizon at night with its calculated phase. Celestial positions are scaled to fit the illustration.
+- The grid follows the account’s public pins, plus extras. A spare repository fills an odd row when possible. Projects with a renderer in `BESPOKE` in `scenes/cards.mjs` get custom artwork. Other projects show their own activity and language data.
+- `scenes/now.mjs` compares the most recent seven days with earlier weeks on each repository's default branch. These counts include all contributors. The personal totals come from GitHub’s contribution calendar. The stacked bar in `scenes/overview.mjs` shows the top seven languages by bytes and groups the remainder under Other. The workstation illustration lives in `scenes/workspace.mjs`. Edit the grouped tool list in `profile.mjs`.
+- The embedded fonts are Jersey 10, DM Sans and IBM Plex Mono. Licences are in `assets/fonts`. Run `tools/fonts.py` only to change the font subsets or metrics.

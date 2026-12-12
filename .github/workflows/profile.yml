@@ -50,6 +50,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Check pin and activity updates offline
+        run: node --test scripts/profile.test.mjs
+
       - name: Build the profile graphics
         run: node scripts/build.mjs "${{ github.repository_owner }}" dist
         env:
