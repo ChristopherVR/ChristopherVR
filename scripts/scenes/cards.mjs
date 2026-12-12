@@ -17,6 +17,10 @@ const VH = 184; // the demonstration's viewport
 const H = 296;
 
 const BLURBS = {
+	'ts-to-rust': 'TypeScript to Rust compiles TypeScript into native Rust modules.',
+	'wsm-rs': 'Orchard runs macOS apps in their own windows on Windows and Linux.',
+	'vba-interpreter': 'VBA Interpreter runs macros in a browser, Node.js or Bun without Office.',
+	'vba-to-js': 'VBA to JS compiles VBA macros to standalone JavaScript.',
 	'emf-converter': 'Replays Windows metafiles (EMF, EMF+ and WMF) record by record into PNG, WebP, SVG or PDF, checked pixel for pixel against Windows itself.',
 	'mtx-decompressor': 'Unpacks MicroType Express fonts from the EOT containers buried in old Office documents, back into plain TrueType.',
 	Drakan2PC: 'Drakan: The Ancients’ Gates (PS2, 2002), statically recompiled from MIPS to C++ and built for Windows, Linux and the browser.',
@@ -288,7 +292,74 @@ export function genericCard(data, T, repo) {
 	return card(T, data, { repo, demo: demo + names, css });
 }
 
+function rustCard(data, T, mobile = false) {
+	const teeth = Array.from({length: 16}, (_, i) =>
+		`<path transform="rotate(${i * 22.5})" d="M-6-36L-3-43H3L6-36Z"/>`).join('');
+	return cover(data, mobile, 'ts-to-rust', 'TypeScript to Rust', ['Compile TypeScript into', 'native Rust modules.'],
+		['#101a35','#173c60','#f3faff','#89d5ff'],
+		`<g transform="translate(8 0)"><g fill="none" stroke="#75cfff" stroke-width="2">
+			<path opacity=".25" d="M296 67H365V116M296 67V116H365"/>
+			<path class="flow" stroke-dasharray="6 12" d="M296 67H365V116M296 67V116H365"/>
+		</g>
+		<rect x="263" y="34" width="66" height="66" rx="9" fill="#3486ed"/>
+		${text(322,92,'TS',{font:'display',size:48,fill:'#fff',anchor:'end'})}
+		<g transform="translate(365 116)" fill="#ff9969">
+			<g class="gear">${teeth}</g>
+			<circle r="38"/><circle r="30" fill="#162a43"/>
+			${text(0,17,'R',{font:'display',size:58,fill:'#ff9969',anchor:'middle'})}
+		</g></g>`,
+		'.gear{animation:turn 24s linear infinite}.flow{animation:flow 1s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}@keyframes flow{to{stroke-dashoffset:-18}}');
+}
+
+function orchardCard(data, T, mobile = false) {
+	return cover(data, mobile, 'wsm-rs', 'Orchard', ['Run macOS apps on', 'Windows and Linux.'],
+		['#ffece4','#ffb99f','#412039','#8a3451'],
+		`<g transform="translate(253 39)">
+			<rect x="5" y="8" width="150" height="110" rx="9" fill="#aa4560" opacity=".3"/>
+			<rect width="150" height="110" rx="9" fill="#fff7ed"/>
+			<g transform="translate(11 9)"><circle r="3" fill="#ff5e51"/><circle cx="10" r="3" fill="#ffb623"/><circle cx="20" r="3" fill="#34bc61"/></g>
+			<path fill="#fe876d" d="M3 18H147V101Q147 107 141 107H9Q3 107 3 101Z"/>
+			<circle class="sun" cx="100" cy="57" r="22" fill="#ffeb99"/>
+			<path fill="#da4761" d="M3 42L47 69L63 60L89 79L147 43V98H3Z"/>
+			<path fill="#8a3864" d="M3 58Q50 68 82 90L147 63V100H3Z"/>
+			<path fill="#412348" d="M3 77Q67 105 147 74V101Q147 107 141 107H9Q3 107 3 101Z"/>
+			<path fill="white" stroke="#412348" stroke-width="2.5" stroke-linejoin="round" d="M111 80L140 101L126 102L135 118L126 123L118 106L109 116Z"/>
+		</g>`, '.sun{animation:rise 7s ease-in-out infinite alternate}@keyframes rise{to{transform:translateY(-11px)}}');
+}
+
+function interpreterCard(data, T, mobile = false) {
+	return cover(data, mobile, 'vba-interpreter', 'VBA Interpreter', ['Run VBA macros without', 'installing Office.'],
+		['#dcf9eb','#90e3c1','#073a34','#045d4c'],
+		`<g transform="translate(263 38)">
+			<rect x="6" y="6" width="120" height="109" rx="8" fill="#459e88"/>
+			<rect width="120" height="109" rx="8" fill="#fff"/>
+			<path fill="#09775a" d="M0 8Q0 0 8 0H112Q120 0 120 8V24H0Z"/>
+			<path stroke="#98d4be" fill="none" d="M0 45H120M0 66H120M0 87H120M40 24V109M80 24V109"/>
+			<path class="row" fill="#82f1ad" stroke="#078859" stroke-width="2" d="M1 25H79V44H1Z"/>
+			<circle cx="108" cy="82" r="36" fill="#083d35" stroke="#9affc4" stroke-width="4"/>
+			<path fill="#9affc4" d="M98 64L125 82L98 100Z"/>
+		</g>`, '.row{animation:run 4s steps(4) infinite}@keyframes run{to{transform:translateY(84px)}}');
+}
+
+function jsCard(data, T, mobile = false) {
+	return cover(data, mobile, 'vba-to-js', 'VBA to JS', ['Compile VBA macros to', 'standalone JavaScript.'],
+		['#271e44','#59448a','#fff9ed','#ffdf67'],
+		`<g transform="translate(260 34)">
+			<rect width="100" height="114" rx="8" fill="#bda8ff"/>
+			${text(12,31,'VBA',{font:'display',size:32,fill:'#322351'})}
+			<path stroke="#594181" stroke-width="5" d="M13 45H81M24 58H57M24 71H70M13 84H50"/>
+			<g class="output">
+				<rect x="55" y="37" width="90" height="90" rx="8" fill="#ffdd51" stroke="#45336c" stroke-width="4"/>
+				${text(135,116,'JS',{font:'display',size:63,fill:'#241d35',anchor:'end'})}
+			</g>
+		</g>`, '.output{animation:slide 3s ease-in-out infinite alternate}@keyframes slide{to{transform:translate(5px,-7px)}}');
+}
+
 const COVERS = {
+	'ts-to-rust': rustCard,
+	'wsm-rs': orchardCard,
+	'vba-interpreter': interpreterCard,
+	'vba-to-js': jsCard,
 	'emf-converter': emfCard,
 	'mtx-decompressor': mtxCard,
 	AbioticEditor: abioticCard,

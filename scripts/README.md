@@ -1,6 +1,6 @@
 # Building the profile
 
-The root README links to animated SVGs on the `output` branch. Node 24 creates them with embedded fonts and CSS animations. Visitors need no scripts or external image services. The drawings respect reduced motion. The activity and language sections use narrower layouts on small screens.
+The root README links to animated SVGs on the `output` branch. Node 24 creates them with embedded fonts and CSS animations. Visitors need no scripts or external image services. The drawings respect reduced motion. The project cards and language section use narrower layouts on small screens.
 
 ## Local preview
 

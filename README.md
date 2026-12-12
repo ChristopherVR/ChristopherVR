@@ -14,17 +14,18 @@ I build MCP servers and connect AI agents to enterprise systems on Azure and Dat
 </p>
 
 <p>
-<a href="https://christophervr.github.io/kotor-mod-manager/"><picture><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/compact-card-kotor-mod-manager-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-kotor-mod-manager-dark.svg"><img alt="kotor-mod-manager: Installs the community mod builds for KOTOR 1 and 2 in one click: downloads every mod, runs TSLPatcher and applies them in build order." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-kotor-mod-manager-light.svg" width="49%"></picture></a>
-<a href="https://christophervr.github.io/mtx-decompressor/"><picture><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/compact-card-mtx-decompressor-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-mtx-decompressor-dark.svg"><img alt="mtx-decompressor: Unpacks MicroType Express fonts from the EOT containers buried in old Office documents, back into plain TrueType." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-mtx-decompressor-light.svg" width="49%"></picture></a>
+<a href="https://christophervr.github.io/ts-to-rust/"><picture><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/compact-card-ts-to-rust-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-ts-to-rust-dark.svg"><img alt="ts-to-rust: TypeScript to Rust compiles TypeScript into native Rust modules." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-ts-to-rust-light.svg" width="49%"></picture></a>
+<a href="https://christophervr.github.io/wsm-rs/"><picture><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/compact-card-wsm-rs-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-wsm-rs-dark.svg"><img alt="wsm-rs: Orchard runs macOS apps in their own windows on Windows and Linux." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-wsm-rs-light.svg" width="49%"></picture></a>
+</p>
+
+<p>
+<a href="https://christophervr.github.io/vba-interpreter/"><picture><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/compact-card-vba-interpreter-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-vba-interpreter-dark.svg"><img alt="vba-interpreter: VBA Interpreter runs macros in a browser, Node.js or Bun without Office." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-vba-interpreter-light.svg" width="49%"></picture></a>
+<a href="https://christophervr.github.io/vba-to-js/"><picture><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/compact-card-vba-to-js-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-vba-to-js-dark.svg"><img alt="vba-to-js: VBA to JS compiles VBA macros to standalone JavaScript." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/card-vba-to-js-light.svg" width="49%"></picture></a>
 </p>
 
 <!-- cards:end -->
 
-<p><strong>More to explore</strong> &nbsp; <a href="https://christophervr.github.io/ts-to-rust/">TypeScript to Rust</a> · <a href="https://christophervr.github.io/vba-interpreter/">VBA interpreter</a> · <a href="https://christophervr.github.io/vba-to-js/">VBA to JS</a> · <a href="https://christophervr.github.io/ole2/">OLE2</a> · <a href="https://christophervr.github.io/wsm-rs/">Orchard</a></p>
-
-<h2>Activity</h2>
-
-<picture><source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/now-mobile-dark.svg"><source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/now-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/now-dark.svg"><img alt="This week: commits in the last seven days by repository, twelve weeks of history, latest releases, yearly contributions and repository totals." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/now-light.svg" width="100%"></picture>
+<p><strong>More to explore</strong> &nbsp; <a href="https://christophervr.github.io/ole2/">OLE2</a></p>
 
 <h2>Languages and tools</h2>
 

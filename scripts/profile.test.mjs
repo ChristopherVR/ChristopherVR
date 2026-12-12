@@ -18,11 +18,13 @@ test('full rebuilds track activity and pins, preserve hand-written text and prod
 	for (const entry of ['assets/fonts','scripts','README.md']) {
 		cpSync(new URL('../' + entry, import.meta.url), join(cwd,entry), {recursive:true});
 	}
-	const nodes = ['ooxml','AbioticEditor','mtx-decompressor','emf-converter','new.repo','Drakan2PC'].map(repo);
+	const featured = ['ts-to-rust', 'wsm-rs', 'vba-interpreter', 'vba-to-js'];
+	const nodes = ['ooxml', 'AbioticEditor', 'emf-converter', 'new.repo', 'Drakan2PC',
+		'kotor-mod-manager', 'mtx-decompressor', ...featured].map(repo);
 	const pin = name => ({name, owner:{login:'ChristopherVR'}});
 	const user = {
 		login:'ChristopherVR', followers:{totalCount:1}, repositories:{totalCount:nodes.length,nodes},
-		pinnedItems:{nodes:['ooxml','AbioticEditor','Drakan2PC'].map(pin)},
+		pinnedItems:{nodes:['ooxml','AbioticEditor','emf-converter','Drakan2PC','kotor-mod-manager','mtx-decompressor'].map(pin)},
 		contributionsCollection:{
 			totalCommitContributions:20, totalPullRequestContributions:3, totalIssueContributions:0,
 			contributionCalendar:{totalContributions:23,weeks:Array.from({length:53},(_,i)=>({
@@ -47,19 +49,21 @@ test('full rebuilds track activity and pins, preserve hand-written text and prod
 	};
 	const first = run();
 	assert.match(first,/card-abioticeditor-dark/);
-	assert.doesNotMatch(first,/card-drakan|card-ooxml/);
+	assert.doesNotMatch(first,/card-drakan|card-ooxml|kotor-mod-manager|mtx-decompressor|<h2>Activity|\/output\/now-/);
+	assert.deepEqual([...first.matchAll(/compact-card-([\w-]+)-light\.svg/g)].map(m => m[1]),
+		['abioticeditor', 'emf-converter', ...featured]);
 	assert.match(read('dist/now-light.svg'),/quiet week/);
 	assert.match(read('dist/overview-light.svg'), /Rust 100.0%/);
 	const before = read('dist/hero-dark.svg');
 	assert.equal(run(), first);
 	assert.equal(read('dist/hero-dark.svg'), before);
-	user.pinnedItems.nodes = [pin('new.repo')];
+	user.pinnedItems.nodes = [pin('new.repo'), pin('emf-converter')];
 	fixture.builtAt += 12 * 3600000;
 	fixture.weekly['new.repo'] = Array(12).fill(17);
-	// 180 bytes of Rust, 120 more in one repository, of which 60
-	// are outside the language list returned by the API.
-	nodes[0].languages.totalSize = 150;
-	nodes[0].languages.edges.push({size:60, node:{name:'TypeScript'}});
+	// Add equal shares of TypeScript and bytes outside the API's language list.
+	const share = nodes.length * 10;
+	nodes[0].languages.totalSize = 30 + 2 * share;
+	nodes[0].languages.edges.push({size:share, node:{name:'TypeScript'}});
 	const next = run();
 	for (const variant of ['dark','light','mobile-dark','mobile-light']) {
 		const chart = read(`dist/overview-${variant}.svg`);
