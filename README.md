@@ -1,4 +1,4 @@
-<a href="https://www.timeanddate.com/worldclock/australia/brisbane"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-dark.svg"><img alt="Christopher van Rooyen, Azure software engineer in Brisbane. The river skyline tracks a year of contributions, one building per week. Open the current time in Brisbane." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-light.svg" width="100%"></picture></a>
+<a href="#"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-dark.svg"><img alt="Christopher van Rooyen, Azure software engineer in Brisbane. The river skyline tracks a year of contributions, one building per week. Open the current time in Brisbane." src="https://raw.githubusercontent.com/ChristopherVR/ChristopherVR/output/hero-light.svg" width="100%"></picture></a>
 
 I build MCP servers and connect AI agents to enterprise systems on Azure and Databricks. After hours, I work on open source software, experiment with AI for decompilation and make game mods.
 
