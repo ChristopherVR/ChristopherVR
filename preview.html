@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile preview</title>
+<style>
+:root{color-scheme:light dark;--page:#fff;--ink:#1f2328;--rule:#d1d9e0;--link:#0969da}
+@media (prefers-color-scheme:dark){:root{--page:#0d1117;--ink:#f0f6fc;--rule:#3d444d;--link:#4493f8}}
+:root[data-theme=light]{--page:#fff;--ink:#1f2328;--rule:#d1d9e0;--link:#0969da}
+:root[data-theme=dark]{--page:#0d1117;--ink:#f0f6fc;--rule:#3d444d;--link:#4493f8}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+main{box-sizing:border-box;max-width:894px;margin:0 auto;padding:24px}
+img{max-width:100%;height:auto;vertical-align:middle}
+p{margin:0 0 16px}main>a,main>picture{display:block;margin-bottom:16px}h2{font-size:24px;line-height:1.25;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+a{color:var(--link)}
+details{margin:0 0 16px}
+li{margin:4px 0 4px 24px}
+table{border-collapse:collapse;margin:12px 0}
+td,th{border:1px solid var(--rule);padding:6px 13px;text-align:left}
+code{font:85% ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--ink) 10%,transparent);padding:.2em .4em;border-radius:6px}
+pre code{display:block;padding:16px;overflow:auto}
+</style>
+<main>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="hero-still.svg"><img alt="Christopher van Rooyen, Azure AI Engineer. As an eclipse darkens the valley, glowing red cracks spread from Chungus’s paw to his eye and ears." src="hero-light.svg" width="100%"></picture>
+
+<p>I build MCP servers and connect AI agents to enterprise systems on Azure and Databricks. After hours, I work on open source software and experiment with AI for decompilation.</p>
+
+<h2>Featured projects</h2>
+
+<a href="https://christophervr.github.io/ooxml/"><picture><source media="(prefers-color-scheme: dark)" srcset="ooxml-dark.svg"><img alt="OOXML Office. Open and edit Word documents, spreadsheets and slides in your browser. Explore the viewers." src="ooxml-light.svg" width="100%"></picture></a>
+
+<!-- cards:start (written by scripts/build.mjs from the pinned repositories) -->
+
+<p>
+<a href="https://christophervr.github.io/vba-to-js/"><picture><source media="(max-width: 650px)" srcset="compact-card-vba-to-js-light.svg"><source media="(prefers-color-scheme: dark)" srcset="card-vba-to-js-dark.svg"><img alt="vba-to-js: VBA to JS compiles VBA macros to standalone JavaScript." src="card-vba-to-js-light.svg" width="49%"></picture></a>
+<a href="https://christophervr.github.io/ts-to-rust/"><picture><source media="(max-width: 650px)" srcset="compact-card-ts-to-rust-light.svg"><source media="(prefers-color-scheme: dark)" srcset="card-ts-to-rust-dark.svg"><img alt="ts-to-rust: TypeScript to Rust compiles TypeScript into native Rust modules." src="card-ts-to-rust-light.svg" width="49%"></picture></a>
+</p>
+
+<p>
+<a href="https://christophervr.github.io/vba-interpreter/"><picture><source media="(max-width: 650px)" srcset="compact-card-vba-interpreter-light.svg"><source media="(prefers-color-scheme: dark)" srcset="card-vba-interpreter-dark.svg"><img alt="vba-interpreter: VBA Interpreter runs macros in a browser, Node.js or Bun without Office." src="card-vba-interpreter-light.svg" width="49%"></picture></a>
+<a href="https://christophervr.github.io/wsm-rs/"><picture><source media="(max-width: 650px)" srcset="compact-card-wsm-rs-light.svg"><source media="(prefers-color-scheme: dark)" srcset="card-wsm-rs-dark.svg"><img alt="wsm-rs: Orchard runs macOS apps in their own windows on Windows and Linux." src="card-wsm-rs-light.svg" width="49%"></picture></a>
+</p>
+
+<!-- cards:end -->
+
+<p><strong>More to explore</strong> &nbsp; <a href="https://christophervr.github.io/ole2/">OLE2</a></p>
+
+<h2>Languages and tools</h2>
+
+<picture><source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="overview-mobile-dark.svg"><source media="(max-width: 650px)" srcset="overview-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg"><img alt="Language share by bytes across public repositories. I work with TypeScript, C#, Python, C++, Rust, .NET, React, Angular, Node.js, Azure, Databricks, Docker, Kubernetes and SQL Server." src="overview-light.svg" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="footer-dark.svg"><img alt="Last successful build time. Updates are scheduled hourly and can also be requested by project workflows." src="footer-light.svg" width="100%"></picture>
+
+</main>
+<script>
+const theme = new URLSearchParams(location.search).get('theme');
+if (theme) {
+	document.documentElement.dataset.theme = theme;
+	for (const s of document.querySelectorAll('source')) {
+		if (!s.media.includes('prefers-color-scheme')) continue;
+		if (theme === 'dark') s.media = s.media.split(' and ').length > 1 ? s.media.split(' and ')[0] : 'all';
+		else s.remove();
+	}
+}
+</script>
